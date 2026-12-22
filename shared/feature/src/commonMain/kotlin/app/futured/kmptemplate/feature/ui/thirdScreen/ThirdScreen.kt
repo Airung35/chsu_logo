@@ -9,5 +9,9 @@ interface ThirdScreen {
 
     interface Actions {
         fun onBack()
+        fun onLevelNameChange(name: String)
+        fun onImagesCountSelect(count: Int)
+        fun onUploadImageClick()
+        fun onSaveClick()
     }
 }

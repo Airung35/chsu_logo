@@ -2,10 +2,13 @@ package app.futured.kmptemplate.feature.navigation.home
 
 import app.futured.kmptemplate.feature.ui.firstScreen.FirstComponent
 import app.futured.kmptemplate.feature.ui.firstScreen.FirstScreenNavigation
+import app.futured.kmptemplate.feature.ui.levelsScreen.LevelsComponent
+import app.futured.kmptemplate.feature.ui.levelsScreen.LevelsScreenNavigation
 import app.futured.kmptemplate.feature.ui.picker.PickerArgs
 import app.futured.kmptemplate.feature.ui.picker.PickerNavigation
 import app.futured.kmptemplate.feature.ui.picker.PickerType
 import app.futured.kmptemplate.feature.ui.picker.DifficultyPickerComponent
+import app.futured.kmptemplate.feature.ui.secondScreen.MemoImage
 import app.futured.kmptemplate.feature.ui.secondScreen.SecondComponent
 import app.futured.kmptemplate.feature.ui.secondScreen.SecondScreenArgs
 import app.futured.kmptemplate.feature.ui.secondScreen.SecondScreenNavigation
@@ -21,6 +24,7 @@ import com.arkivanov.decompose.router.stack.pushNew
 
 internal interface HomeNavHostNavigation :
     FirstScreenNavigation,
+    LevelsScreenNavigation,
     SecondScreenNavigation,
     ThirdScreenNavigation,
     PickerNavigation {
@@ -33,14 +37,20 @@ internal class HomeNavigator : HomeNavHostNavigation {
     override val stackNavigator = StackNavigation<HomeConfig>()
     override val sheetNavigator = SlotNavigation<HomeSheetConfig>()
 
-    override fun FirstComponent.navigateToSecond(difficulty: String) =
-        stackNavigator.pushNew(HomeConfig.Second(SecondScreenArgs(difficulty)))
+    override fun FirstComponent.navigateToLevels() =
+        stackNavigator.pushNew(HomeConfig.Levels)
 
     override fun FirstComponent.navigateToThird(id: String) =
         stackNavigator.pushNew(HomeConfig.Third(ThirdScreenArgs(id)))
 
-    override fun FirstComponent.openPicker(type: PickerType, args: PickerArgs) =
+    override fun LevelsComponent.pop() =
+        stackNavigator.pop()
+
+    override fun LevelsComponent.openPicker(type: PickerType, args: PickerArgs) =
         sheetNavigator.activate(HomeSheetConfig.Picker(type, args))
+
+    override fun LevelsComponent.navigateToSecond(levelImages: List<MemoImage>, difficulty: String) =
+        stackNavigator.pushNew(HomeConfig.Second(SecondScreenArgs(difficulty = difficulty, images = levelImages)))
 
     override fun SecondComponent.pop() =
         stackNavigator.pop()

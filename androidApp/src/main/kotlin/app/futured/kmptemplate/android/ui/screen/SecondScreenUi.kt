@@ -2,6 +2,7 @@
 
 package app.futured.kmptemplate.android.ui.screen
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,13 +28,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.futured.kmptemplate.feature.ui.secondScreen.CardState
+import app.futured.kmptemplate.feature.ui.secondScreen.MemoImage
 import app.futured.kmptemplate.feature.ui.secondScreen.MemoryCard
 import app.futured.kmptemplate.feature.ui.secondScreen.SecondScreen
 import app.futured.kmptemplate.feature.ui.secondScreen.SecondViewState
@@ -99,16 +106,42 @@ private fun Content(
 
 @Composable
 private fun MemoryCardUi(card: MemoryCard, onClick: () -> Unit) {
-    val backgroundColor = when (card.state) {
-        CardState.CLOSED -> Color(0xFF616161)
-        CardState.OPEN -> Color(card.color)
-        CardState.MATCHED -> Color(card.color).copy(alpha = 0.4f) // угаданные приглушаем
-    }
+    val image = card.image
+    val alpha = if (card.state == CardState.MATCHED) 0.4f else 1f // угаданные приглушаем
     Box(
         modifier = Modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(8.dp))
-            .background(backgroundColor)
             .clickable(onClick = onClick),
-    )
+    ) {
+        when {
+            card.state == CardState.CLOSED ->
+                Box(modifier = Modifier.fillMaxSize().background(Color(0xFF616161)))
+
+            image is MemoImage.ColorImage ->
+                Box(modifier = Modifier.fillMaxSize().background(Color(image.color).copy(alpha = alpha)))
+
+            image is MemoImage.FileImage ->
+                FileImageUi(resourceName = image.resourceName, alpha = alpha)
+        }
+    }
+}
+
+@Composable
+private fun FileImageUi(resourceName: String, alpha: Float) {
+    val context = LocalContext.current
+    val resId = remember(resourceName) {
+        context.resources.getIdentifier(resourceName, "drawable", context.packageName)
+    }
+    if (resId != 0) {
+        Image(
+            painter = painterResource(id = resId),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize().alpha(alpha),
+        )
+    } else {
+        // Файл ещё не добавлен в drawable — нейтральная заглушка
+        Box(modifier = Modifier.fillMaxSize().background(Color(0xFF9E9E9E).copy(alpha = alpha)))
+    }
 }

@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.futured.kmptemplate.android.ui.screen.FirstScreenUi
+import app.futured.kmptemplate.android.ui.screen.LevelsScreenUi
 import app.futured.kmptemplate.android.ui.screen.PickerScreenUi
 import app.futured.kmptemplate.android.ui.screen.SecondScreenUi
 import app.futured.kmptemplate.android.ui.screen.ThirdScreenUi
@@ -54,6 +55,7 @@ fun HomeNavHostUi(
             ) { child ->
                 when (val childInstance = child.instance) {
                     is HomeChild.First -> FirstScreenUi(screen = childInstance.screen, modifier = Modifier.fillMaxSize())
+                    is HomeChild.Levels -> LevelsScreenUi(screen = childInstance.screen, modifier = Modifier.fillMaxSize())
                     is HomeChild.Second -> SecondScreenUi(screen = childInstance.screen, modifier = Modifier.fillMaxSize())
                     is HomeChild.Third -> ThirdScreenUi(screen = childInstance.screen, modifier = Modifier.fillMaxSize())
                 }

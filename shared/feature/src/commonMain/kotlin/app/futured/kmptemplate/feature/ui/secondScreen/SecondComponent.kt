@@ -16,7 +16,7 @@ import org.koin.core.annotation.InjectedParam
 internal class SecondComponent(
     @InjectedParam componentContext: AppComponentContext,
     @InjectedParam override val navigation: SecondScreenNavigation,
-    @InjectedParam args: SecondScreenArgs,
+    @InjectedParam private val args: SecondScreenArgs,
 ) : ScreenComponent<SecondViewState, Nothing, SecondScreenNavigation>(
     componentContext = componentContext,
     defaultState = SecondViewState(difficulty = MemoryDifficulty.from(args.difficulty)),
@@ -46,7 +46,7 @@ internal class SecondComponent(
 
         if (openedCard != null) {
             componentState.update { it.copy(moves = it.moves + 1) }
-            if (openedCard.color == card.color) {
+            if (openedCard.image == card.image) {
                 setCardState(openedCard.id, CardState.MATCHED)
                 setCardState(card.id, CardState.MATCHED)
                 checkGameFinished()
@@ -62,10 +62,14 @@ internal class SecondComponent(
 
     private fun startGame() {
         val difficulty = componentState.value.difficulty
-        val colors = memoryColors.shuffled().take(difficulty.pairsCount)
-        val cards = (colors + colors) // дублируем = пары
+        // Картинки уровня; если уровень пустой (например, deep link) — стандартный набор
+        val sourceImages = args.images.ifEmpty { memoryColors.map(MemoImage::ColorImage) }
+        // Если картинок в уровне меньше, чем нужно пар, повторяем их по кругу
+        val images = List(difficulty.pairsCount) { index -> sourceImages[index % sourceImages.size] }
             .shuffled()
-            .mapIndexed { index, color -> MemoryCard(id = index, color = color) }
+        val cards = (images + images) // дублируем = пары
+            .shuffled()
+            .mapIndexed { index, image -> MemoryCard(id = index, image = image) }
             .toImmutableList()
         componentState.update {
             it.copy(cards = cards, moves = 0, isGameFinished = false)

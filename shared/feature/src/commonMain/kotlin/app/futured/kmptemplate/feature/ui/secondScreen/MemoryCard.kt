@@ -21,7 +21,7 @@ enum class CardState { CLOSED, OPEN, MATCHED }
 
 data class MemoryCard(
     val id: Int,
-    val color: Long, // ARGB
+    val image: MemoImage,
     val state: CardState = CardState.CLOSED,
 )
 

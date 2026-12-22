@@ -1,6 +1,7 @@
 package app.futured.kmptemplate.feature.navigation.home
 
 import app.futured.kmptemplate.feature.ui.firstScreen.FirstScreen
+import app.futured.kmptemplate.feature.ui.levelsScreen.LevelsScreen
 import app.futured.kmptemplate.feature.ui.picker.PickerArgs
 import app.futured.kmptemplate.feature.ui.picker.PickerScreen
 import app.futured.kmptemplate.feature.ui.picker.PickerType
@@ -35,6 +36,9 @@ sealed interface HomeConfig {
     data object First : HomeConfig
 
     @Serializable
+    data object Levels : HomeConfig
+
+    @Serializable
     data class Second(val args: SecondScreenArgs) : HomeConfig
 
     @Serializable
@@ -51,6 +55,7 @@ sealed interface HomeSheetConfig {
 sealed interface HomeChild {
 
     data class First(val screen: FirstScreen) : HomeChild
+    data class Levels(val screen: LevelsScreen) : HomeChild
     data class Second(val screen: SecondScreen) : HomeChild
     data class Third(val screen: ThirdScreen) : HomeChild
 }

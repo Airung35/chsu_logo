@@ -5,6 +5,7 @@ import app.futured.arkitekt.decompose.ext.asStateFlow
 import app.futured.kmptemplate.feature.ui.base.AppComponent
 import app.futured.kmptemplate.feature.ui.base.AppComponentContext
 import app.futured.kmptemplate.feature.ui.firstScreen.FirstComponentFactory
+import app.futured.kmptemplate.feature.ui.levelsScreen.LevelsComponentFactory
 import app.futured.kmptemplate.feature.ui.picker.DifficultyPickerComponentFactory
 import app.futured.kmptemplate.feature.ui.picker.PickerType
 import app.futured.kmptemplate.feature.ui.secondScreen.SecondComponentFactory
@@ -41,6 +42,13 @@ internal class HomeNavHostComponent(
             when (config) {
                 HomeConfig.First -> HomeChild.First(
                     FirstComponentFactory.createComponent(
+                        componentContext = childCtx,
+                        navigation = homeNavigator,
+                    ),
+                )
+
+                HomeConfig.Levels -> HomeChild.Levels(
+                    LevelsComponentFactory.createComponent(
                         componentContext = childCtx,
                         navigation = homeNavigator,
                     ),
